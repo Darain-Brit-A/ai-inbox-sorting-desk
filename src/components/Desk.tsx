@@ -38,7 +38,7 @@ export function Desk({ email, demo, ai }: { email: string; demo: boolean; ai: "c
   const [openId, setOpenId] = useState<string | null>(null);
   const [stats, setStats] = useState<DashboardData | null>(null);
   const [labels, setLabels] = useState<Label[]>([]);
-  const [notice, setNotice] = useState<{ text: string; error?: boolean } | null>(null);
+  const [notice, setNotice] = useState<{ text: string; error?: boolean; undo?: () => void } | null>(null);
   const [navOpen, setNavOpen] = useState(false);
   const [reload, setReload] = useState(0);
   const request = useRef(0);
@@ -153,14 +153,22 @@ export function Desk({ email, demo, ai }: { email: string; demo: boolean; ai: "c
     setSearch(query.trim());
   }
 
-  async function act(ids: string[], action: string, labelId?: string) {
+  async function act(ids: string[], action: string, labelId?: string): Promise<string[]> {
     try {
       const res = await api<{ done: string[]; failed: string[]; error: string | null }>("/api/threads/actions", {
         method: "POST",
         body: { ids, action, labelId },
       });
       if (res.failed.length) setNotice({ text: `${res.failed.length} could not be changed. ${res.error ?? ""}`, error: true });
-      else if (action === "archive") setNotice({ text: `Archived ${res.done.length}.` });
+      else if (action === "archive") {
+        setNotice({
+          text: `Archived ${res.done.length}.`,
+          undo: () => {
+            setNotice(null);
+            act(res.done, "unarchive");
+          },
+        });
+      }
       if (action === "archive" && openId && res.done.includes(openId)) setOpenId(null);
       setReload((n) => n + 1);
       loadStats();
@@ -248,6 +256,11 @@ export function Desk({ email, demo, ai }: { email: string; demo: boolean; ai: "c
       {notice && (
         <div className={`toast${notice.error ? " error" : ""}`} role={notice.error ? "alert" : "status"}>
           <span>{notice.text}</span>
+          {notice.undo && (
+            <button className="link" onClick={notice.undo}>
+              Undo
+            </button>
+          )}
           <button className="link" onClick={() => setNotice(null)}>
             Dismiss
           </button>
