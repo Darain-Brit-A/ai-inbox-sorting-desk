@@ -98,6 +98,8 @@ test("done clears a queue, and attachments are listed", async ({ page }) => {
 test("no sideways scrolling, and the theme choice persists", async ({ page }) => {
   await openInbox(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  // The last top-bar button must be wholly on screen, not clipped.
+  await expect(page.getByRole("button", { name: "Switch between light and dark mode" })).toBeInViewport({ ratio: 1 });
   const html = page.locator("html");
   const before = await html.getAttribute("data-theme");
   await page.getByRole("button", { name: "Switch between light and dark mode" }).click();
