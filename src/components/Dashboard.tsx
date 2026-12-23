@@ -33,6 +33,28 @@ function Queue({ title, rows, empty, open, urgent }: { title: string; rows: Thre
   );
 }
 
+/** The single conversation to open first: urgent, then owed replies, then dated items. */
+function StartHere({ stats, open }: { stats: Data; open: (id: string) => void }) {
+  const groups: [string, ThreadRow | undefined][] = [
+    ["Start here. It is urgent", stats.urgent[0]],
+    // The longest wait comes first.
+    ["Start here. They are waiting for your reply", [...stats.awaitingReply].sort((a, b) => a.date - b.date)[0]],
+    ["Start here. It has a deadline", stats.deadlines[0]],
+  ];
+  const [why, row] = groups.find(([, r]) => r) ?? [];
+  if (!row) return null;
+  return (
+    <button className="start airmail" onClick={() => open(row.id)}>
+      <span className="why">
+        {why} · {senderName(row.from)}, {shortDate(row.date)}
+      </span>
+      <strong>{row.subject}</strong>
+      <p>{/[.!?]$/.test(row.snippet) ? row.snippet : `${row.snippet}…`}</p>
+      {row.classification?.deadline && <span className="flag deadline">{row.classification.deadline}</span>}
+    </button>
+  );
+}
+
 export function Dashboard({ stats, sorting, open }: { stats: Data | null; sorting: boolean; open: (id: string) => void }) {
   if (!stats) {
     return (
@@ -54,6 +76,7 @@ export function Dashboard({ stats, sorting, open }: { stats: Data | null; sortin
       <p className="muted">
         {sorting ? "Sorting new mail…" : `From ${stats.analysed} recent conversations.`} Unread counts your whole inbox.
       </p>
+      <StartHere stats={stats} open={open} />
       <dl className="totals">
         {totals.map(([label, value]) => (
           <div key={label}>

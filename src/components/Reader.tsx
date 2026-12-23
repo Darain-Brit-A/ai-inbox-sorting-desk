@@ -69,8 +69,29 @@ export function Reader({ id, row, labels, back, act, classify, setCategories, fa
   if (!id) {
     return (
       <section className="reader placeholder">
+        <div className="envelope airmail" aria-hidden="true">
+          <svg viewBox="0 0 112 72" preserveAspectRatio="none">
+            <path d="M0 0 56 40 112 0" fill="none" stroke="currentColor" strokeWidth="2" />
+          </svg>
+        </div>
         <p>Choose a conversation to read it.</p>
-        <p className="small">Keys: j and k move, e archives, s stars, / searches, Esc closes.</p>
+        <p className="small keys">
+          <span>
+            <kbd>j</kbd> <kbd>k</kbd> move
+          </span>
+          <span>
+            <kbd>e</kbd> archive
+          </span>
+          <span>
+            <kbd>s</kbd> star
+          </span>
+          <span>
+            <kbd>/</kbd> search
+          </span>
+          <span>
+            <kbd>Esc</kbd> close
+          </span>
+        </p>
       </section>
     );
   }
