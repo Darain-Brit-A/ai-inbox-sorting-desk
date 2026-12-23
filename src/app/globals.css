@@ -147,6 +147,9 @@ input[type="checkbox"] { accent-color: var(--blue); width: 15px; height: 15px; }
 .message header { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; margin-bottom: 10px; }
 .message header div { grid-column: 1 / -1; }
 .body { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 72ch; }
+.attachments { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.attachments li { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; font-size: 13px; overflow-wrap: anywhere; }
+summary { cursor: pointer; margin-top: 8px; }
 .reply textarea { width: 100%; resize: vertical; margin: 10px 0; line-height: 1.55; }
 .reply-options { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
 .reply-options label { display: flex; gap: 6px; align-items: center; }

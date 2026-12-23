@@ -1,10 +1,10 @@
 "use client";
 
-import { Archive, ArrowLeft, Mail, Star } from "lucide-react";
+import { Archive, ArrowLeft, Mail, Paperclip, Star } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Category, Label, Message, StoredClassification, Summary, ThreadRow } from "@/lib/types";
 import { api } from "./api";
-import { longDate, senderName } from "./format";
+import { fileSize, longDate, senderName, splitQuoted } from "./format";
 import { Insights } from "./Insights";
 import { ReplyAssistant } from "./ReplyAssistant";
 
@@ -24,6 +24,21 @@ interface Detail {
   meta: ThreadRow;
   summary: (Summary & { source: string }) | null;
   hasDraft: boolean;
+}
+
+function MessageBody({ text }: { text: string }) {
+  const [fresh, quoted] = splitQuoted(text);
+  return (
+    <>
+      <div className="body">{fresh}</div>
+      {quoted && (
+        <details>
+          <summary className="muted small">Earlier messages quoted in this email</summary>
+          <div className="body muted">{quoted}</div>
+        </details>
+      )}
+    </>
+  );
 }
 
 export function Reader({ id, row, labels, back, act, classify, setCategories, fail }: Props) {
@@ -115,9 +130,21 @@ export function Reader({ id, row, labels, back, act, classify, setCategories, fa
             <header>
               <strong>{senderName(m.from)}</strong>
               <time className="muted small">{longDate(m.date)}</time>
-              <div className="muted small ellipsis">to {m.to}</div>
+              <div className="muted small ellipsis">
+                {/* The address is shown so a familiar name cannot hide an unfamiliar sender. */}
+                from {m.from.match(/<([^>]+)>/)?.[1] ?? m.from} to {m.to}
+              </div>
             </header>
-            <div className="body">{m.body}</div>
+            <MessageBody text={m.body} />
+            {m.attachments?.length > 0 && (
+              <ul className="attachments" aria-label="Attachments">
+                {m.attachments.map((a, i) => (
+                  <li key={i}>
+                    <Paperclip size={13} aria-hidden /> {a.name} <span className="muted">{fileSize(a.size)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         ))}
         <ReplyAssistant threadId={id} hasDraft={detail.hasDraft} fail={fail} />

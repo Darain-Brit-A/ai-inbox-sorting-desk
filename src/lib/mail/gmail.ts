@@ -1,7 +1,7 @@
 import { accessToken } from "@/lib/google/oauth";
 import { AppError } from "@/lib/server/errors";
 import type { Label } from "@/lib/types";
-import { buildRawMessage, parseMessage, toMeta, type GmailMessage } from "./mime";
+import { buildRawMessage, parseMessage, toMeta, type GmailMessage, type GmailPart } from "./mime";
 import type { MailProvider } from "./provider";
 
 const BASE = "https://gmail.googleapis.com/gmail/v1/users/me";
@@ -74,7 +74,21 @@ export class GmailProvider implements MailProvider {
 
   async getThread(id: string) {
     const t = await this.call<{ messages: GmailMessage[] }>(`/threads/${encodeURIComponent(id)}?format=full`);
+    await mapLimit(t.messages, 4, (m) => this.fillLargeBodies(m.id, m.payload));
     return { id, messages: t.messages.map(parseMessage) };
+  }
+
+  /** Gmail leaves long text bodies out of the thread and serves them separately. */
+  private async fillLargeBodies(messageId: string, part: GmailPart | undefined): Promise<void> {
+    if (!part) return;
+    const isText = part.mimeType === "text/plain" || part.mimeType === "text/html";
+    if (isText && !part.filename && !part.body?.data && part.body?.attachmentId) {
+      const res = await this.call<{ data: string }>(
+        `/messages/${encodeURIComponent(messageId)}/attachments/${encodeURIComponent(part.body.attachmentId)}`,
+      );
+      part.body.data = res.data;
+    }
+    for (const child of part.parts ?? []) await this.fillLargeBodies(messageId, child);
   }
 
   async modifyThread(id: string, add: string[], remove: string[]) {

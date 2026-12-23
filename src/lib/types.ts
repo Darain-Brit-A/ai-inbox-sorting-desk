@@ -44,12 +44,19 @@ export interface Summary {
   actions: string[];
 }
 
+export interface Attachment {
+  name: string;
+  mimeType: string;
+  size: number;
+}
+
 export interface Message {
   id: string;
   from: string;
   to: string;
   cc: string;
   replyTo: string;
+  attachments: Attachment[];
   date: number;
   subject: string;
   body: string;

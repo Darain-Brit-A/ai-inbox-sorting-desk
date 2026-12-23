@@ -1,10 +1,10 @@
-import type { Message, Thread, ThreadMeta } from "@/lib/types";
+import type { Attachment, Message, Thread, ThreadMeta } from "@/lib/types";
 
 export interface GmailPart {
   mimeType?: string;
   filename?: string;
   headers?: { name: string; value: string }[];
-  body?: { data?: string; size?: number };
+  body?: { data?: string; size?: number; attachmentId?: string };
   parts?: GmailPart[];
 }
 export interface GmailMessage {
@@ -40,10 +40,47 @@ export function htmlToText(html: string): string {
     .trim();
 }
 
+/** Mail is not always UTF-8; unknown charset names fall back to it. */
+function decodeBytes(bytes: Buffer, charset: string | undefined): string {
+  try {
+    return new TextDecoder(charset || "utf-8").decode(bytes);
+  } catch {
+    return bytes.toString("utf8");
+  }
+}
+
+/** RFC 2047 encoded words, e.g. =?ISO-8859-1?Q?Andr=E9?= */
+export function decodeWords(value: string): string {
+  return value
+    .replace(/(\?=)\s+(?==\?)/g, "$1")
+    .replace(/=\?([^?*]+)(?:\*[^?]*)?\?([bq])\?([^?]*)\?=/gi, (_m, charset: string, encoding: string, text: string) => {
+      const bytes =
+        encoding.toLowerCase() === "b"
+          ? Buffer.from(text, "base64")
+          : Buffer.from(
+              text.replace(/_/g, " ").replace(/=([0-9a-f]{2})/gi, (_h, hex: string) => String.fromCharCode(parseInt(hex, 16))),
+              "latin1",
+            );
+      return decodeBytes(bytes, charset);
+    });
+}
+
+const partHeader = (part: GmailPart, name: string) =>
+  part.headers?.find((h) => h.name.toLowerCase() === name)?.value ?? "";
+
+function findAttachments(part: GmailPart | undefined): Attachment[] {
+  if (!part) return [];
+  if (part.filename) {
+    return [{ name: decodeWords(part.filename), mimeType: part.mimeType ?? "", size: part.body?.size ?? 0 }];
+  }
+  return (part.parts ?? []).flatMap(findAttachments);
+}
+
 function findBody(part: GmailPart | undefined, mime: string): string | null {
   if (!part) return null;
   if (part.mimeType === mime && part.body?.data && !part.filename) {
-    return Buffer.from(part.body.data, "base64url").toString("utf8");
+    const charset = partHeader(part, "content-type").match(/charset="?([\w.:-]+)/i)?.[1];
+    return decodeBytes(Buffer.from(part.body.data, "base64url"), charset);
   }
   for (const child of part.parts ?? []) {
     const found = findBody(child, mime);
@@ -54,7 +91,7 @@ function findBody(part: GmailPart | undefined, mime: string): string | null {
 
 export function header(msg: GmailMessage, name: string): string {
   const lower = name.toLowerCase();
-  return msg.payload?.headers?.find((h) => h.name.toLowerCase() === lower)?.value ?? "";
+  return decodeWords(msg.payload?.headers?.find((h) => h.name.toLowerCase() === lower)?.value ?? "");
 }
 
 export function parseMessage(msg: GmailMessage): Message {
@@ -67,6 +104,7 @@ export function parseMessage(msg: GmailMessage): Message {
     to: header(msg, "To"),
     cc: header(msg, "Cc"),
     replyTo: header(msg, "Reply-To"),
+    attachments: findAttachments(msg.payload),
     date: Number(msg.internalDate ?? 0),
     subject: header(msg, "Subject") || "(no subject)",
     body: plain ?? (html !== null ? htmlToText(html) : snippet),

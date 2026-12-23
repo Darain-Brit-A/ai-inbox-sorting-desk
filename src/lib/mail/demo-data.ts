@@ -114,6 +114,8 @@ export function demoThreads(now = Date.now()): Thread[] {
         to: mine ? "Jordan Park <jordan@client.example>" : me,
         cc: "",
         replyTo: "",
+        attachments:
+          seed.id === "t-contract" ? [{ name: "Renewal terms.pdf", mimeType: "application/pdf", size: 184_320 }] : [],
         date: now - m.hoursAgo * HOUR,
         subject: i === 0 ? seed.subject : `Re: ${seed.subject}`,
         body: m.body,
