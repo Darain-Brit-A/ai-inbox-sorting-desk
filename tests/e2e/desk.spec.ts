@@ -56,6 +56,28 @@ test("search and keyboard shortcuts", async ({ page, isMobile }) => {
   await expect(page.getByText("Choose a conversation to read it.")).toBeVisible();
 });
 
+test("the page runs under a strict script policy", async ({ page }) => {
+  const blocked: string[] = [];
+  page.on("console", (m) => m.text().includes("Content Security Policy") && blocked.push(m.text()));
+  const response = await page.goto("/");
+  expect(response!.headers()["content-security-policy"]).toMatch(/script-src 'self' 'nonce-/);
+  expect(response!.headers()["content-security-policy"]).not.toMatch(/script-src[^;]*unsafe-inline/);
+  await openInbox(page);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", /light|dark/);
+  expect(blocked).toEqual([]);
+});
+
+test("done clears a queue, and attachments are listed", async ({ page }) => {
+  await openInbox(page);
+  await row(page, "Contract renewal terms").click();
+  await expect(page.getByRole("list", { name: "Attachments" })).toContainText("Renewal terms.pdf");
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Done. Bring back" })).toBeVisible();
+  const back = page.getByRole("button", { name: "Back to the list" });
+  if (await back.isVisible()) await back.click();
+  await expect(row(page, "Contract renewal terms")).not.toContainText("Needs reply");
+});
+
 test("no sideways scrolling, and the theme choice persists", async ({ page }) => {
   await openInbox(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);

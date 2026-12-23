@@ -110,7 +110,7 @@ With a key, conversation text is sent to Anthropic. Check that this fits your pr
 - Deleting a label asks first and keeps the emails.
 - Passwords are never seen or stored. Sign-in is OAuth with PKCE and a state check.
 - Google tokens are encrypted with AES-256-GCM; session cookies are HTTP-only and stored hashed.
-- Email is shown as plain text only. Draft recipients and subjects come from the conversation, never from the model.
+- Scripts run only with a per-request nonce (Content Security Policy), and email is shown as plain text only. Draft recipients and subjects come from the conversation, never from the model.
 - With any auto-archive rule on, Claude sorts one conversation per request, so one email cannot steer how another is filed (this costs more tokens). Without rules, up to 20 share a request.
 - Email text is marked as untrusted in prompts, the model has no tools, and its output is validated against a schema.
 
@@ -145,4 +145,3 @@ Database tables: `users`, `sessions`, `threads` (headers and preview only), `cla
 - "Incoming" mail is sorted when you open the app or browse; there is no Gmail push subscription.
 - Classification reads up to 4,000 characters per conversation (newest first); summaries up to 200,000, replies 60,000.
 - Attachments are not read. Search in the sample mailbox ignores Gmail operators.
-- The Content Security Policy allows inline scripts, which Next.js needs without per-request nonces.
