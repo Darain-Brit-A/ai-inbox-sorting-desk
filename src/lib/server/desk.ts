@@ -23,7 +23,12 @@ export async function analyse(userId: string, mail: MailProvider, ids: string[],
   saveThreads(userId, metas);
 
   const stale = threads.filter((_, i) => force || needsClassification(userId, metas[i]));
-  const { results, warning } = await classify(stale, mail.address);
+  // When results can move mail, each conversation gets its own request, so text
+  // in one email cannot steer how another is sorted.
+  const batches = getAutoArchive(userId).length && aiSource() === "claude" ? stale.map((t) => [t]) : [stale];
+  const outcomes = await mapLimit(batches, 3, (batch) => classify(batch, mail.address));
+  const results = new Map(outcomes.flatMap((o) => [...o.results]));
+  const warning = outcomes.find((o) => o.warning)?.warning ?? null;
   for (const meta of metas) {
     const found = results.get(meta.id);
     if (found) saveClassification(userId, meta.id, meta.lastMessageId, found.result, found.source);

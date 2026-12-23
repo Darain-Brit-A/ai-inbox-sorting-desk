@@ -65,6 +65,7 @@ With a key, conversation text is sent to Anthropic. Check that this fits your pr
 - Passwords are never seen or stored. Sign-in is OAuth with PKCE and a state check.
 - Google tokens are encrypted with AES-256-GCM; session cookies are HTTP-only and stored hashed.
 - Email is shown as plain text only. Draft recipients and subjects come from the conversation, never from the model.
+- With any auto-archive rule on, Claude sorts one conversation per request, so one email cannot steer how another is filed (this costs more tokens). Without rules, up to 20 share a request.
 - Email text is marked as untrusted in prompts, the model has no tools, and its output is validated against a schema.
 
 **Disconnect** revokes Google access and erases that account's stored data. **Sign out** keeps it for next time.

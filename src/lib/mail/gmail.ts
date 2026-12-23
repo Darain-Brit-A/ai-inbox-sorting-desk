@@ -118,5 +118,3 @@ export class GmailProvider implements MailProvider {
     return { draftId: res.id };
   }
 }
-
-export type { MailProvider };
