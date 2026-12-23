@@ -31,6 +31,12 @@ describe("keyword rules", () => {
     expect(rules("t-launch")).toMatchObject({ needsReply: true, requestsAction: true });
   });
   it("does not ask for a reply once you have answered", () => expect(rules("t-interview").needsReply).toBe(false));
+  it("leaves a greeting out even when it shares a line", () => {
+    const t = thread("t-dinner");
+    t.messages[0].body = "Hi there! Are you free on Saturday? Let me know.";
+    expect(JSON.stringify(summarizeByRules(t))).not.toContain("Hi there");
+  });
+
   it("summarises a conversation", () => {
     const s = summarizeByRules(thread("t-launch"));
     expect(s.actions.length).toBeGreaterThan(0);
