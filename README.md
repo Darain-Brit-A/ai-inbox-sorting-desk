@@ -25,7 +25,7 @@ The dashboard shows unread, urgent, awaiting your reply, follow-ups and importan
 ### 3. Work through your mail
 - **Inbox**, **Starred**, your labels and each category are in the sidebar. On a phone, open it with the menu button.
 - **Search** from the top bar. With Gmail you can use operators such as `from:`, `subject:` and `has:attachment`.
-- **Check for new mail** with the circular arrows button.
+- New mail is checked every two minutes while the page is visible, and the tab title shows the unread count. The circular arrows button checks straight away. Desktop notifications for urgent mail can be turned on in **Settings**.
 - The arrows under the list move between pages.
 - A red-and-blue striped edge marks urgent mail. Tags show deadlines and mail that needs a reply.
 
@@ -33,6 +33,7 @@ The dashboard shows unread, urgent, awaiting your reply, follow-ups and importan
 Open a conversation to see the messages and the insights panel (beside them on a wide screen, below on a narrow one):
 - **Priority** says why it needs attention.
 - **Summarise conversation** lists the purpose, key information, decisions, deadlines and requested actions.
+- Attachments are listed by name and size (open the files in Gmail). Quoted earlier messages are folded away.
 - **Categories:** click one to add or remove it. **Restore the original** undoes your changes.
 
 ### 5. Reply
@@ -42,6 +43,7 @@ Open a conversation to see the messages and the insights panel (beside them on a
 4. Open Gmail to check and send it. This app never sends mail.
 
 ### 6. Organise
+- **Done** clears a conversation from your queues until someone writes again. **Snooze** does the same until tomorrow, three days or a week, at 9 a.m. Both change only what this app shows, not Gmail.
 - Archive, star, mark read or unread, and add or remove labels from the conversation toolbar.
 - Tick several conversations to archive, mark, star, label, re-sort or set a category for all of them at once. **Undo** appears after archiving.
 - Create a label with **+** next to *Labels*. The icons beside a label rename or delete it; your emails are kept.
