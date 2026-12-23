@@ -44,11 +44,12 @@ test("archive and undo", async ({ page }) => {
 
 test("ticking a conversation does not move the list", async ({ page }) => {
   await openInbox(page);
-  const second = page.getByRole("region", { name: "Inbox" }).getByRole("listitem").nth(1);
-  const before = await second.boundingBox();
+  // The list's own top edge: unaffected by how far it is scrolled.
+  const list = page.getByRole("region", { name: "Inbox" }).getByRole("list");
+  const before = await list.boundingBox();
   await page.getByLabel("Select Dinner on Saturday?").check();
-  await expect(page.getByRole("toolbar", { name: "Actions for selected conversations" })).toBeVisible();
-  expect((await second.boundingBox())!.y).toBe(before!.y);
+  await expect(page.getByRole("toolbar", { name: "Actions for selected conversations" })).toBeInViewport();
+  expect((await list.boundingBox())!.y).toBe(before!.y);
 });
 
 test("an added label shows on the conversation", async ({ page }) => {
