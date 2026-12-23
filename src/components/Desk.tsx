@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu, Moon, Search, Sun } from "lucide-react";
+import { Menu, Moon, RefreshCw, Search, Sun } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Dashboard as DashboardData } from "@/lib/insights";
 import { CATEGORY_LABELS, type Category, type Label, type StoredClassification, type ThreadRow } from "@/lib/types";
@@ -76,18 +76,24 @@ export function Desk({ email, demo, ai }: { email: string; demo: boolean; ai: "c
     [applyClassifications],
   );
 
+  const sync = useCallback(
+    () =>
+      api<{ warning: string | null }>("/api/sync", { method: "POST", body: {} })
+        .then((r) => r.warning && setNotice({ text: r.warning, error: true }))
+        .catch(fail)
+        .finally(() => {
+          setSorting(false);
+          loadStats();
+          setReload((n) => n + 1);
+        }),
+    [fail, loadStats],
+  );
+
   // First load: pull recent mail and sort what is new, then show the desk.
   useEffect(() => {
     loadLabels();
-    api<{ warning: string | null }>("/api/sync", { method: "POST", body: {} })
-      .then((r) => r.warning && setNotice({ text: r.warning, error: true }))
-      .catch(fail)
-      .finally(() => {
-        setSorting(false);
-        loadStats();
-        setReload((n) => n + 1);
-      });
-  }, [fail, loadLabels, loadStats]);
+    sync();
+  }, [loadLabels, sync]);
 
   const listed = view.kind !== "desk" && view.kind !== "settings";
 
@@ -221,6 +227,18 @@ export function Desk({ email, demo, ai }: { email: string; demo: boolean; ai: "c
         <span className="engine" title={ai === "claude" ? "Claude sorts and drafts" : "No ANTHROPIC_API_KEY is set"}>
           {sorting ? "Sorting new mail…" : ai === "claude" ? "Sorting with Claude" : "Sorting with keyword rules"}
         </span>
+        <button
+          className="icon refresh"
+          disabled={sorting}
+          onClick={() => {
+            setSorting(true);
+            sync();
+          }}
+          title="Check for new mail"
+          aria-label="Check for new mail"
+        >
+          <RefreshCw size={17} />
+        </button>
         <button className="icon" onClick={toggleTheme} aria-label="Switch between light and dark mode">
           <Sun size={18} className="on-dark" />
           <Moon size={18} className="on-light" />

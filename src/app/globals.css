@@ -190,6 +190,7 @@ input[type="checkbox"] { accent-color: var(--blue); width: 15px; height: 15px; }
   .topbar { grid-column: 1; padding: 0 8px; gap: 6px; }
   .menu { display: inline-grid; }
   .engine { display: none; }
+  .refresh { margin-left: auto; }
   .sidebar { position: fixed; inset: 0 auto 0 0; width: 264px; z-index: 20; transform: translateX(-101%); visibility: hidden; transition: transform 0.2s, visibility 0.2s; }
   .sidebar.open { transform: none; visibility: visible; }
   .scrim { display: block; position: fixed; inset: 0; z-index: 10; background: rgb(10 14 34 / 0.5); }
