@@ -28,6 +28,7 @@ function Queue({ title, rows, empty, open, urgent }: { title: string; rows: Thre
           ))}
         </ul>
       )}
+      {rows.length > 8 && <p className="muted small">{rows.length - 8} more not shown.</p>}
     </section>
   );
 }

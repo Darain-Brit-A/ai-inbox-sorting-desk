@@ -45,6 +45,9 @@ button:disabled { cursor: default; opacity: 0.5; }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 input:not([type="checkbox"]), select, textarea { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
 input[type="checkbox"] { accent-color: var(--blue); width: 15px; height: 15px; }
+/* The box stays small; the area that takes a tap is 24px. */
+.list-head input, .row-item > input { width: 24px; height: 24px; flex: none; margin: 0; cursor: pointer; }
+.link { min-height: 24px; }
 .muted { color: var(--muted); }
 .small { font-size: 12px; }
 .ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -204,6 +207,7 @@ input[type="checkbox"] { accent-color: var(--blue); width: 15px; height: 15px; }
   .reader { padding: 12px 14px 32px; }
   .insights { padding-inline: 14px; }
   .back { display: inline-grid; }
+  .icon, .btn, .nav-item { min-height: 40px; min-width: 40px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 :root[data-theme="dark"] .on-light, :root:not([data-theme="dark"]) .on-dark { display: none; }
