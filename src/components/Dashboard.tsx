@@ -45,8 +45,8 @@ export function Dashboard({ stats, sorting, open }: { stats: Data | null; sortin
     ["Unread", stats.unread],
     ["Urgent", stats.urgent.length],
     ["Awaiting your reply", stats.awaitingReply.length],
-    ["Follow-ups", stats.followUps.length],
-    ["Important", stats.important.length],
+    ["To follow up", stats.followUps.length],
+    ["Important or starred", stats.important.length],
   ];
   return (
     <main className="dashboard">
@@ -66,8 +66,8 @@ export function Dashboard({ stats, sorting, open }: { stats: Data | null; sortin
         <Queue title="Urgent" rows={stats.urgent} empty="Nothing needs action today." open={open} urgent />
         <Queue title="Awaiting your reply" rows={stats.awaitingReply} empty="You are not holding anyone up." open={open} />
         <Queue title="Deadlines" rows={stats.deadlines} empty="No dates to watch." open={open} />
-        <Queue title="Follow-ups required" rows={stats.followUps} empty="Nothing to chase." open={open} />
-        <Queue title="Important conversations" rows={stats.important} empty="Star a conversation to keep it here." open={open} />
+        <Queue title="Other follow-ups" rows={stats.followUps} empty="Nothing to chase." open={open} />
+        <Queue title="Important or starred" rows={stats.important} empty="Star a conversation to keep it here." open={open} />
         <Queue title="Recently received" rows={stats.recent} empty="The inbox is empty." open={open} />
       </div>
     </main>
