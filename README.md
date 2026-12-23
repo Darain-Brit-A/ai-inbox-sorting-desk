@@ -1,0 +1,101 @@
+# Sorting Desk
+
+An AI-assisted inbox: Gmail conversations sorted into categories, with priority signals, summaries, reply drafting, labels and a daily dashboard.
+
+## Quick start (sample mailbox, no accounts needed)
+
+Requires Node.js 22.13 or newer.
+
+```bash
+npm install
+cp .env.example .env.local      # DEMO_MODE=true is already set
+npm run dev
+```
+
+Open http://localhost:3000 and choose **Try the sample mailbox**. Each visit gets its own made-up mailbox; every action works against it.
+
+## Connect real Gmail
+
+1. In [Google Cloud Console](https://console.cloud.google.com/), create a project and enable the **Gmail API**.
+2. Configure the OAuth consent screen. Add the scopes `openid`, `email`, `https://www.googleapis.com/auth/gmail.modify`, and add yourself as a test user.
+3. Create an **OAuth client ID** of type *Web application* with redirect URI `http://localhost:3000/api/auth/google/callback`.
+4. In `.env.local` set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `TOKEN_ENCRYPTION_KEY`:
+
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+   ```
+
+`gmail.modify` is a Google *restricted* scope. Test users can use it straight away; publishing the app to others requires Google's verification and security assessment.
+
+## Turn on Claude
+
+Set `ANTHROPIC_API_KEY` in `.env.local`. The model defaults to `claude-opus-5-6` (`ANTHROPIC_MODEL` overrides it). Requests use structured output and server-side refusal fallbacks.
+
+Without a key the app uses **keyword rules** for classification and summaries and a template for replies. The top bar says which is active. If Claude fails while sorting, the rules take over and a warning is shown.
+
+With a key, conversation text is sent to Anthropic. Check that this fits your privacy obligations before connecting a mailbox. Each newly sorted conversation costs API tokens.
+
+## Environment variables
+
+| Variable | Purpose |
+| --- | --- |
+| `APP_URL` | Public origin. Used for the OAuth redirect and the cross-site request check, so open the app at exactly this address |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth client |
+| `TOKEN_ENCRYPTION_KEY` | 32 bytes, base64; encrypts OAuth tokens at rest |
+| `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | Claude (optional) |
+| `DEMO_MODE` | `true` offers the sample mailbox. Set `false` in production |
+| `DATABASE_PATH` | SQLite file, default `./data/desk.db` |
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build` then `npm start` | Production build and server |
+| `npm test` | Test suite (Vitest) |
+| `npm run lint`, `npm run typecheck` | Static checks |
+
+## Safety rules the code enforces
+
+- There is **no code path that sends or permanently deletes email**. Replies are saved as Gmail drafts.
+- When Claude is configured but fails, keyword results are provisional: they never trigger auto-archive and are retried.
+- Auto-archive is off until you tick a category in Settings. Only promotions, newsletters, low priority and spam are eligible; starred, urgent and important conversations stay. Each automatic archive is listed with an Undo.
+- Manual category changes are never overwritten by re-sorting, and the original can be restored.
+- Deleting a label asks first and keeps the emails.
+- Passwords are never seen or stored. Sign-in is OAuth with PKCE and a state check.
+- Google tokens are encrypted with AES-256-GCM; session cookies are HTTP-only and stored hashed.
+- Email is shown as plain text only. Draft recipients and subjects come from the conversation, never from the model.
+- Email text is marked as untrusted in prompts, the model has no tools, and its output is validated against a schema.
+
+**Disconnect** revokes Google access and erases that account's stored data. **Sign out** keeps it for next time.
+
+## Architecture
+
+Next.js 16 (App Router), React 19, TypeScript, SQLite through Node's built-in `node:sqlite`.
+
+```
+src/app/api/        route handlers (auth, threads, classify, labels, settings, dashboard)
+src/components/     inbox UI
+src/lib/google/     OAuth and token refresh
+src/lib/mail/       MailProvider interface: Gmail REST and the sample mailbox
+src/lib/ai/         Claude calls and the keyword-rule fallback
+src/lib/server/     database, sessions, encryption, triage and auto-archive
+src/lib/insights.ts priority signals and dashboard figures
+```
+
+Database tables: `users`, `sessions`, `threads` (headers and preview only), `classifications` (AI result and your override kept apart), `summaries`, `drafts` (Gmail draft ids only), `settings`, `auto_actions`. Message bodies are not stored for Gmail accounts.
+
+## How the priority signals work
+
+- **Awaiting your reply:** someone else wrote last and the message expects an answer. **Unanswered** after 24 hours.
+- **Follow-up:** you wrote last and have had nothing back for 3 days (sent mail from the past 30 days is checked).
+- Dashboard figures and category views cover the latest 50 inbox conversations and up to 50 sent ones from the past 30 days, refreshed each time the app opens, plus anything you browse afterwards. Unread is Gmail's own inbox count.
+
+## Limits
+
+- Automated tests stand in for Google and Anthropic with mocks. Verify against your own accounts after adding credentials.
+- One server process: rate limiting is in memory and the database is a local file. Serverless hosting needs a shared database and limiter.
+- "Incoming" mail is sorted when you open the app or browse; there is no Gmail push subscription.
+- Classification reads up to 4,000 characters per conversation (newest first); summaries up to 200,000, replies 60,000.
+- Attachments are not read. Search in the sample mailbox ignores Gmail operators.
+- The Content Security Policy allows inline scripts, which Next.js needs without per-request nonces.

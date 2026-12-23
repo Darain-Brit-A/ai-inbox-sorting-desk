@@ -1,0 +1,74 @@
+"use client";
+
+import type { Dashboard as Data } from "@/lib/insights";
+import type { ThreadRow } from "@/lib/types";
+import { senderName, shortDate } from "./format";
+
+function Queue({ title, rows, empty, open, urgent }: { title: string; rows: ThreadRow[]; empty: string; open: (id: string) => void; urgent?: boolean }) {
+  return (
+    <section className="queue">
+      <h2>
+        {title} <span className="muted">{rows.length}</span>
+      </h2>
+      {rows.length === 0 ? (
+        <p className="muted small">{empty}</p>
+      ) : (
+        <ul>
+          {rows.slice(0, 8).map((r) => (
+            <li key={r.id} className={urgent ? "airmail-edge" : ""}>
+              <button onClick={() => open(r.id)}>
+                <span className="row-top">
+                  <span className="from">{senderName(r.from)}</span>
+                  <time>{shortDate(r.date)}</time>
+                </span>
+                <span className="subject">{r.subject}</span>
+                {r.classification?.deadline && <span className="flag deadline">{r.classification.deadline}</span>}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+export function Dashboard({ stats, sorting, open }: { stats: Data | null; sorting: boolean; open: (id: string) => void }) {
+  if (!stats) {
+    return (
+      <main className="dashboard">
+        <p className="muted">{sorting ? "Sorting your recent mail…" : "Loading…"}</p>
+      </main>
+    );
+  }
+  const totals: [string, number][] = [
+    ["Unread", stats.unread],
+    ["Urgent", stats.urgent.length],
+    ["Awaiting your reply", stats.awaitingReply.length],
+    ["Follow-ups", stats.followUps.length],
+    ["Important", stats.important.length],
+  ];
+  return (
+    <main className="dashboard">
+      <h1>Today</h1>
+      <p className="muted">
+        {sorting ? "Sorting new mail…" : `From ${stats.analysed} recent conversations.`} Unread counts your whole inbox.
+      </p>
+      <dl className="totals">
+        {totals.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="queues">
+        <Queue title="Urgent" rows={stats.urgent} empty="Nothing needs action today." open={open} urgent />
+        <Queue title="Awaiting your reply" rows={stats.awaitingReply} empty="You are not holding anyone up." open={open} />
+        <Queue title="Deadlines" rows={stats.deadlines} empty="No dates to watch." open={open} />
+        <Queue title="Follow-ups required" rows={stats.followUps} empty="Nothing to chase." open={open} />
+        <Queue title="Important conversations" rows={stats.important} empty="Star a conversation to keep it here." open={open} />
+        <Queue title="Recently received" rows={stats.recent} empty="The inbox is empty." open={open} />
+      </div>
+    </main>
+  );
+}
