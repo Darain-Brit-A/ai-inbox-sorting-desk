@@ -114,6 +114,9 @@ input[type="checkbox"] { accent-color: var(--blue); width: 15px; height: 15px; }
 .list { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); background: var(--surface); }
 .list-head { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
 .bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px 12px; background: var(--blue-soft); font-size: 13px; }
+/* Sits under the rows, so ticking a box does not move them. */
+.bulk { order: 1; }
+.pager { order: 2; }
 .bulk select { padding: 3px 6px; max-width: 120px; }
 .rows { flex: 1; overflow-y: auto; }
 .empty { padding: 32px 20px; color: var(--muted); text-align: center; }
