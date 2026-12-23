@@ -1,3 +1,4 @@
+import { env } from "./env";
 import { cookies } from "next/headers";
 import { randomToken, sha256 } from "./crypto";
 import { db } from "./db";
@@ -24,7 +25,7 @@ export function createSession(userId: string) {
     options: {
       httpOnly: true,
       sameSite: "lax" as const,
-      secure: (process.env.APP_URL ?? "").startsWith("https://"),
+      secure: env.appUrl.startsWith("https://"),
       path: "/",
       maxAge: TTL_MS / 1000,
     },
