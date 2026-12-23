@@ -131,7 +131,7 @@ export function MailList(p: Props) {
               </span>
               <span className="subject">{r.subject}</span>
               <span className="preview">{r.snippet}</span>
-              <Indicators row={r} />
+              <Indicators row={r} labels={p.labels} />
             </button>
             <button
               className={`icon star${r.starred ? " on" : ""}`}

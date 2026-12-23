@@ -42,6 +42,22 @@ test("archive and undo", async ({ page }) => {
   await expect(row(page, "Dinner on Saturday?")).toBeVisible();
 });
 
+test("ticking a conversation does not move the list", async ({ page }) => {
+  await openInbox(page);
+  const second = page.getByRole("region", { name: "Inbox" }).getByRole("listitem").nth(1);
+  const before = await second.boundingBox();
+  await page.getByLabel("Select Dinner on Saturday?").check();
+  await expect(page.getByRole("toolbar", { name: "Actions for selected conversations" })).toBeVisible();
+  expect((await second.boundingBox())!.y).toBe(before!.y);
+});
+
+test("an added label shows on the conversation", async ({ page }) => {
+  await openInbox(page);
+  await page.getByLabel("Select Dinner on Saturday?").check();
+  await page.getByLabel("Add a label to selected").selectOption({ label: "Clients" });
+  await expect(row(page, "Dinner on Saturday?")).toContainText("Clients");
+});
+
 test("search and keyboard shortcuts", async ({ page, isMobile }) => {
   test.skip(isMobile, "needs a keyboard");
   await openInbox(page);

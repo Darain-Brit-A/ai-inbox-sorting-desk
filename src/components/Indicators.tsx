@@ -1,8 +1,9 @@
+import { Tag } from "lucide-react";
 import { signalsFor } from "@/lib/insights";
-import { CATEGORY_LABELS, type ThreadRow } from "@/lib/types";
+import { CATEGORY_LABELS, type Label, type ThreadRow } from "@/lib/types";
 
 /** The reasons a conversation deserves attention, in the order they matter. */
-export function Indicators({ row }: { row: ThreadRow }) {
+export function Indicators({ row, labels = [] }: { row: ThreadRow; labels?: Label[] }) {
   const s = signalsFor(row);
   const c = row.classification;
   return (
@@ -18,6 +19,13 @@ export function Indicators({ row }: { row: ThreadRow }) {
           <span key={x} className="tag">
             <i className={`dot c-${x}`} />
             {CATEGORY_LABELS[x]}
+          </span>
+        ))}
+      {labels
+        .filter((l) => row.labelIds.includes(l.id))
+        .map((l) => (
+          <span key={l.id} className="tag">
+            <Tag size={11} aria-hidden /> {l.name}
           </span>
         ))}
     </span>
