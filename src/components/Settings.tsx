@@ -5,6 +5,7 @@ import type { AutoAction } from "@/lib/server/store";
 import { CATEGORY_LABELS, type Category } from "@/lib/types";
 import { api } from "./api";
 import { longDate } from "./format";
+import { NOTIFY_KEY } from "./useLiveMail";
 
 const ELIGIBLE: Category[] = ["promotions", "newsletters", "low_priority", "spam"];
 
@@ -13,6 +14,21 @@ export function Settings({ demo, fail, changed }: { demo: boolean; fail: (e: unk
   const [actions, setActions] = useState<AutoAction[]>([]);
   const [ai, setAi] = useState("");
   const [version, setVersion] = useState(0);
+  // Settings is only ever opened by a click, so reading the browser here is safe.
+  const [notify, setNotify] = useState(
+    () => typeof Notification !== "undefined" && Notification.permission === "granted" && localStorage.getItem(NOTIFY_KEY) === "on",
+  );
+
+  async function toggleNotify() {
+    if (notify) {
+      localStorage.setItem(NOTIFY_KEY, "off");
+      return setNotify(false);
+    }
+    const permission = typeof Notification === "undefined" ? "denied" : await Notification.requestPermission();
+    if (permission !== "granted") return fail(new Error("Your browser is blocking notifications for this site."));
+    localStorage.setItem(NOTIFY_KEY, "on");
+    setNotify(true);
+  }
 
   useEffect(() => {
     api<{ autoArchive: Category[]; actions: AutoAction[]; ai: string }>("/api/settings")
@@ -48,6 +64,12 @@ export function Settings({ demo, fail, changed }: { demo: boolean; fail: (e: unk
   return (
     <main className="dashboard settings">
       <h1>Settings</h1>
+      <h2>Notifications</h2>
+      <p>While this page is open it checks for new mail every two minutes.</p>
+      <label className="check">
+        <input type="checkbox" checked={notify} onChange={toggleNotify} />
+        Show a desktop notification for new urgent mail
+      </label>
       <h2>Auto-archive</h2>
       <p>
         Off until you choose. Newly sorted mail in a ticked category leaves the inbox; starred, urgent and important mail stays.

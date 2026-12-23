@@ -10,6 +10,7 @@ import { MailList } from "./MailList";
 import { Reader } from "./Reader";
 import { Settings } from "./Settings";
 import { Sidebar } from "./Sidebar";
+import { useLiveMail } from "./useLiveMail";
 
 export type View =
   | { kind: "desk" }
@@ -81,7 +82,7 @@ export function Desk({ email, demo, ai }: { email: string; demo: boolean; ai: "c
     () =>
       api<{ warning: string | null }>("/api/sync", { method: "POST", body: {} })
         .then((r) => r.warning && setNotice({ text: r.warning, error: true }))
-        .catch(fail)
+        .catch((e) => e.code !== "rate_limit" && fail(e))
         .finally(() => {
           setSorting(false);
           loadStats();
@@ -95,6 +96,8 @@ export function Desk({ email, demo, ai }: { email: string; demo: boolean; ai: "c
     loadLabels();
     sync();
   }, [loadLabels, sync]);
+
+  useLiveMail(sync, stats);
 
   const listed = view.kind !== "desk" && view.kind !== "settings";
 
