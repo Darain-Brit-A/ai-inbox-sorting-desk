@@ -4,6 +4,7 @@ import { Archive, ArrowLeft, Mail, Paperclip, Star } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Category, Label, Message, StoredClassification, Summary, ThreadRow } from "@/lib/types";
 import { api } from "./api";
+import { addressOf } from "@/lib/mail/mime";
 import { fileSize, longDate, senderName, splitQuoted } from "./format";
 import { Insights } from "./Insights";
 import { ReplyAssistant } from "./ReplyAssistant";
@@ -62,7 +63,8 @@ export function Reader({ id, row, labels, back, act, classify, setCategories, fa
     return () => {
       live = false;
     };
-  }, [id, version, fail]);
+    // A new message in the open conversation reloads it.
+  }, [id, version, row?.lastMessageId, fail]);
 
   if (!id) {
     return (
@@ -151,7 +153,7 @@ export function Reader({ id, row, labels, back, act, classify, setCategories, fa
               <time className="muted small">{longDate(m.date)}</time>
               <div className="muted small ellipsis">
                 {/* The address is shown so a familiar name cannot hide an unfamiliar sender. */}
-                from {m.from.match(/<([^>]+)>/)?.[1] ?? m.from} to {m.to}
+                from {addressOf(m.from)} to {m.to}
               </div>
             </header>
             <MessageBody text={m.body} />

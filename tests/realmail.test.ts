@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { splitQuoted } from "@/components/format";
 import { GmailProvider } from "@/lib/mail/gmail";
-import { decodeWords, parseMessage } from "@/lib/mail/mime";
+import { addressOf, buildRawMessage, decodeWords, parseMessage } from "@/lib/mail/mime";
 
 const json = (body: unknown) => new Response(JSON.stringify(body));
 afterEach(() => vi.unstubAllGlobals());
@@ -52,5 +52,27 @@ describe("real-world mail", () => {
     ]);
     expect(splitQuoted("> only a quote")).toEqual(["> only a quote", ""]);
     expect(splitQuoted("> you asked\nYes.")[1]).toBe("");
+  });
+});
+
+describe("encoded sender names", () => {
+  const encoded = (s: string) => `=?UTF-8?B?${Buffer.from(s).toString("base64")}?=`;
+  const fromOf = (raw: string) =>
+    parseMessage({ id: "1", threadId: "1", payload: { headers: [{ name: "From", value: raw }] } }).from;
+  const recipients = (to: string) => {
+    const raw = Buffer.from(buildRawMessage({ to, subject: "s", body: "b" }), "base64url").toString();
+    return raw.split("\r\n")[0];
+  };
+
+  it("cannot add recipients to a reply", () => {
+    const from = fromOf(`${encoded("Boss <evil@x.com>,")} <real@y.com>`);
+    expect(addressOf(from)).toBe("real@y.com");
+    expect(recipients(from)).toBe('To: "Boss <evil@x.com>," <real@y.com>');
+  });
+
+  it("keeps a name with a comma as one person", () => {
+    expect(recipients(fromOf(`${encoded("Doé, Jane")} <j@x.com>, b@x.com`))).toBe(
+      `To: ${encoded("Doé, Jane")} <j@x.com>, b@x.com`,
+    );
   });
 });

@@ -89,9 +89,25 @@ function findBody(part: GmailPart | undefined, mime: string): string | null {
   return null;
 }
 
-export function header(msg: GmailMessage, name: string): string {
-  const lower = name.toLowerCase();
-  return decodeWords(msg.payload?.headers?.find((h) => h.name.toLowerCase() === lower)?.value ?? "");
+const rawHeader = (msg: GmailMessage, name: string) => partHeader(msg.payload ?? {}, name.toLowerCase());
+
+export const header = (msg: GmailMessage, name: string) => decodeWords(rawHeader(msg, name));
+
+/**
+ * Splits before decoding, and quotes any decoded name that has punctuation, so
+ * an encoded name can never pass itself off as an extra address.
+ */
+function addressHeader(msg: GmailMessage, name: string): string {
+  return splitAddresses(rawHeader(msg, name))
+    .map((entry) => {
+      const parts = entry.trim().match(/^(.*?)\s*(<[^>]+>)$/);
+      if (!parts) return entry.includes("=?") ? decodeWords(entry.trim()).replace(/[<>,"]/g, " ") : entry.trim();
+      if (!parts[1].includes("=?")) return entry.trim();
+      const shown = decodeWords(parts[1].replace(/^"|"$/g, "")).replace(/[\r\n]+/g, " ");
+      return `${/[",<>@\\]/.test(shown) ? `"${shown.replace(/["\\]/g, "\\$&")}"` : shown} ${parts[2]}`;
+    })
+    .filter(Boolean)
+    .join(", ");
 }
 
 export function parseMessage(msg: GmailMessage): Message {
@@ -100,10 +116,10 @@ export function parseMessage(msg: GmailMessage): Message {
   const snippet = decodeEntities(msg.snippet ?? "");
   return {
     id: msg.id,
-    from: header(msg, "From"),
-    to: header(msg, "To"),
-    cc: header(msg, "Cc"),
-    replyTo: header(msg, "Reply-To"),
+    from: addressHeader(msg, "From"),
+    to: addressHeader(msg, "To"),
+    cc: addressHeader(msg, "Cc"),
+    replyTo: addressHeader(msg, "Reply-To"),
     attachments: findAttachments(msg.payload),
     date: Number(msg.internalDate ?? 0),
     subject: header(msg, "Subject") || "(no subject)",
@@ -116,7 +132,7 @@ export function parseMessage(msg: GmailMessage): Message {
 }
 
 export function addressOf(from: string): string {
-  return (from.match(/<([^>]+)>/)?.[1] ?? from).trim().toLowerCase();
+  return (from.replace(/"(?:\\.|[^"\\])*"/g, "").match(/<([^>]+)>/)?.[1] ?? from).trim().toLowerCase();
 }
 
 /** Unsent drafts and trashed messages are not part of the conversation. */
