@@ -19,6 +19,8 @@ import { POST as draft } from "@/app/api/threads/[id]/draft/route";
 import { PUT as override } from "@/app/api/threads/[id]/classification/route";
 import { GET as list } from "@/app/api/threads/route";
 import { POST as summary } from "@/app/api/threads/[id]/summary/route";
+import { PUT as triage } from "@/app/api/threads/[id]/triage/route";
+import { GET as dash } from "@/app/api/dashboard/route";
 
 const ORIGIN = "http://localhost:3000";
 const req = (path: string, method = "GET", body?: unknown, origin = ORIGIN) =>
@@ -98,5 +100,23 @@ describe("draft reuse", () => {
     jar.set("desk_session", res.cookies.get("desk_session")!.value);
     const save = async (body: string) => (await draft(req("/x", "POST", { body }), ctx({ id: "t-dinner" }))).json();
     expect((await save("one")).draftId).toBe((await save("two")).draftId);
+  });
+});
+
+describe("triage", () => {
+  const put = (id: string, body: unknown) => triage(req("/x", "PUT", body), ctx({ id }));
+  const waiting = async () =>
+    (await (await dash(req("/api/dashboard"), none)).json()).awaitingReply.map((t: { id: string }) => t.id);
+
+  it("clears a conversation from the queues until it is brought back", async () => {
+    const res = await demo(req("/api/auth/demo", "POST", {}));
+    jar.set("desk_session", res.cookies.get("desk_session")!.value);
+    await classifyRoute(req("/api/classify", "POST", { ids: ["t-dinner"] }), none);
+    expect(await waiting()).toContain("t-dinner");
+    await put("t-dinner", { action: "done" });
+    expect(await waiting()).not.toContain("t-dinner");
+    await put("t-dinner", { action: "clear" });
+    expect(await waiting()).toContain("t-dinner");
+    expect((await put("t-dinner", { action: "snooze", until: 1 })).status).toBe(422);
   });
 });

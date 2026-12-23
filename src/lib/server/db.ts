@@ -49,6 +49,14 @@ CREATE TABLE IF NOT EXISTS drafts (
   draft_id TEXT NOT NULL,
   PRIMARY KEY (user_id, thread_id)
 );
+-- Conversations the owner marked done or snoozed. Lives only in this app.
+CREATE TABLE IF NOT EXISTS triage (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  thread_id TEXT NOT NULL,
+  last_message_id TEXT NOT NULL,
+  until INTEGER,
+  PRIMARY KEY (user_id, thread_id)
+);
 CREATE TABLE IF NOT EXISTS settings (
   user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   auto_archive TEXT NOT NULL DEFAULT '[]'

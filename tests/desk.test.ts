@@ -6,6 +6,8 @@ import { analyse } from "@/lib/server/desk";
 import {
   cachedThreads,
   getClassification,
+  getTriage,
+  setTriage,
   listAutoActions,
   saveClassification,
   setAutoArchive,
@@ -80,5 +82,18 @@ describe("priority signals and dashboard", () => {
     expect(d.followUps.map((t) => t.id)).toContain("t-proposal");
     expect(d.categoryCounts.spam).toBe(1);
     expect(d.recent.length).toBeGreaterThan(0);
+  });
+});
+
+describe("snooze expiry and new mail", () => {
+  it("returns when the snooze ends or someone writes again", () => {
+    demoUser("d-triage");
+    const meta = { id: "t", lastMessageId: "m1" } as ThreadRow;
+    setTriage("d-triage", meta, { until: 2000 });
+    expect(getTriage("d-triage", meta, 1000)).toEqual({ until: 2000 });
+    expect(getTriage("d-triage", meta, 3000)).toBeNull();
+    setTriage("d-triage", meta, { until: null });
+    expect(getTriage("d-triage", meta)).toEqual({ until: null });
+    expect(getTriage("d-triage", { ...meta, lastMessageId: "m2" })).toBeNull();
   });
 });

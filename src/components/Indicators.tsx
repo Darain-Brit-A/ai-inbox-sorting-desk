@@ -8,7 +8,8 @@ export function Indicators({ row }: { row: ThreadRow }) {
   return (
     <span className="indicators">
       {s.urgent && <span className="flag urgent">Urgent</span>}
-      {c?.deadline && !c.categories.includes("spam") && <span className="flag deadline">{c.deadline}</span>}
+      {row.handled && <span className="tag">{row.handled.until ? "Snoozed" : "Done"}</span>}
+      {c?.deadline && !row.handled && !c.categories.includes("spam") && <span className="flag deadline">{c.deadline}</span>}
       {s.awaitingReply && <span className="flag reply">{s.unanswered ? "Unanswered" : "Needs reply"}</span>}
       {!s.awaitingReply && s.followUp && <span className="flag reply">Follow up</span>}
       {c?.categories

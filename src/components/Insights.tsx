@@ -37,7 +37,7 @@ export function Insights({ row, initialSummary, classify, setCategories, fail }:
     run("edit", () => setCategories(next));
   };
 
-  const priority = s.urgent ? "Act today" : s.awaitingReply ? "Reply owed" : s.followUp ? "Follow up" : s.important ? "Important" : "No rush";
+  const priority = row.handled ? (row.handled.until ? "Snoozed" : "Done") : s.urgent ? "Act today" : s.awaitingReply ? "Reply owed" : s.followUp ? "Follow up" : s.important ? "Important" : "No rush";
 
   const sections: [string, string[]][] = summary
     ? [

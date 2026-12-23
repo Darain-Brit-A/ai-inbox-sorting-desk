@@ -7,6 +7,7 @@ import { api } from "./api";
 import { fileSize, longDate, senderName, splitQuoted } from "./format";
 import { Insights } from "./Insights";
 import { ReplyAssistant } from "./ReplyAssistant";
+import { TriageControls, type TriageChange } from "./Triage";
 
 interface Props {
   id: string | null;
@@ -17,6 +18,8 @@ interface Props {
   classify: (id: string) => Promise<void>;
   setCategories: (id: string, categories: Category[] | null) => Promise<StoredClassification>;
   fail: (e: unknown) => void;
+  /** Something that affects the lists or dashboard changed. */
+  changed: () => void;
 }
 
 interface Detail {
@@ -41,7 +44,7 @@ function MessageBody({ text }: { text: string }) {
   );
 }
 
-export function Reader({ id, row, labels, back, act, classify, setCategories, fail }: Props) {
+export function Reader({ id, row, labels, back, act, classify, setCategories, fail, changed }: Props) {
   const [detail, setDetail] = useState<Detail | null>(null);
   const [version, setVersion] = useState(0);
   const [error, setError] = useState(false);
@@ -80,7 +83,22 @@ export function Reader({ id, row, labels, back, act, classify, setCategories, fa
     );
   }
 
-  const meta = { ...detail.meta, ...(row ?? {}), classification: row?.classification ?? detail.meta.classification };
+  const meta = {
+    ...detail.meta,
+    ...(row ?? {}),
+    classification: row?.classification ?? detail.meta.classification,
+    // The list row can lag behind a change made here.
+    handled: detail.meta.handled,
+  };
+  const triage = async (body: TriageChange) => {
+    try {
+      await api(`/api/threads/${encodeURIComponent(id)}/triage`, { method: "PUT", body });
+      changed();
+      setVersion((v) => v + 1);
+    } catch (e) {
+      fail(e);
+    }
+  };
   const change = async (action: string, labelId?: string) => {
     await act([id], action, labelId);
     setVersion((v) => v + 1);
@@ -93,6 +111,7 @@ export function Reader({ id, row, labels, back, act, classify, setCategories, fa
           <button className="icon back" onClick={back} aria-label="Back to the list">
             <ArrowLeft size={18} />
           </button>
+          <TriageControls handled={meta.handled} change={triage} />
           <button className="btn small" onClick={() => change("archive")} disabled={!meta.inInbox}>
             <Archive size={14} /> {meta.inInbox ? "Archive" : "Archived"}
           </button>

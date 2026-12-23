@@ -96,8 +96,15 @@ export interface StoredClassification extends Classification {
   stale?: boolean;
 }
 
+/** Set aside by the owner: `until` is null for "done", or when a snooze ends. */
+export interface Triage {
+  until: number | null;
+}
+
 export interface ThreadRow extends ThreadMeta {
   classification: StoredClassification | null;
+  /** Cleared again when a newer message arrives or the snooze ends. */
+  handled?: Triage | null;
 }
 
 export interface Label {

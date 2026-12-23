@@ -1,4 +1,4 @@
-import type { Category, Classification, StoredClassification, Summary, ThreadMeta, ThreadRow } from "@/lib/types";
+import type { Category, Classification, StoredClassification, Summary, ThreadMeta, ThreadRow, Triage } from "@/lib/types";
 import { db } from "./db";
 import { env } from "./env";
 
@@ -85,7 +85,11 @@ export function setUserCategories(userId: string, threadId: string, categories: 
 export function withClassifications(userId: string, metas: ThreadMeta[]): ThreadRow[] {
   return metas.map((m) => {
     const row = classificationRow(userId, m.id);
-    return { ...m, classification: row ? { ...toStored(row), stale: row.last_message_id !== m.lastMessageId || provisional(row) } : null };
+    return {
+      ...m,
+      classification: row ? { ...toStored(row), stale: row.last_message_id !== m.lastMessageId || provisional(row) } : null,
+      handled: getTriage(userId, m),
+    };
   });
 }
 
@@ -189,4 +193,26 @@ export function saveDraftId(userId: string, threadId: string, draftId: string) {
        ON CONFLICT (user_id, thread_id) DO UPDATE SET draft_id = excluded.draft_id`,
     )
     .run(userId, threadId, draftId);
+}
+
+export function getTriage(userId: string, meta: ThreadMeta, now = Date.now()): Triage | null {
+  const row = db()
+    .prepare("SELECT last_message_id, until FROM triage WHERE user_id = ? AND thread_id = ?")
+    .get(userId, meta.id) as unknown as { last_message_id: string; until: number | null } | undefined;
+  if (!row || row.last_message_id !== meta.lastMessageId) return null;
+  return row.until !== null && row.until <= now ? null : { until: row.until };
+}
+
+/** Pass null to bring the conversation back. */
+export function setTriage(userId: string, meta: ThreadMeta, triage: Triage | null) {
+  if (!triage) {
+    db().prepare("DELETE FROM triage WHERE user_id = ? AND thread_id = ?").run(userId, meta.id);
+    return;
+  }
+  db()
+    .prepare(
+      `INSERT INTO triage (user_id, thread_id, last_message_id, until) VALUES (?, ?, ?, ?)
+       ON CONFLICT (user_id, thread_id) DO UPDATE SET last_message_id = excluded.last_message_id, until = excluded.until`,
+    )
+    .run(userId, meta.id, meta.lastMessageId, triage.until);
 }

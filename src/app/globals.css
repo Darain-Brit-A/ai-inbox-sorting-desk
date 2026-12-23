@@ -157,6 +157,7 @@ summary { cursor: pointer; margin-top: 8px; }
 
 .insights { overflow-y: auto; min-height: 0; border-left: 1px solid var(--line); background: var(--surface); padding: 16px 16px 40px; }
 .insights ul { list-style: disc; padding-left: 18px; }
+select { max-width: 100%; }
 .priority { background: var(--raised); border-radius: 8px; padding: 12px 14px; }
 .priority.urgent { border-radius: 0; }
 .priority strong { font: 700 19px var(--display); }

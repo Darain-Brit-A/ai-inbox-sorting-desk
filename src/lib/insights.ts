@@ -15,6 +15,9 @@ const has = (t: ThreadRow, c: string) => t.classification?.categories.includes(c
 
 export function signalsFor(t: ThreadRow, now = Date.now()): Signals {
   const spam = has(t, "spam");
+  const important = !spam && (has(t, "important") || t.starred);
+  // Done or snoozed: nothing is asked of you until a new message or the snooze ends.
+  if (t.handled) return { urgent: false, awaitingReply: false, unanswered: false, followUp: false, important };
   // They wrote last and are waiting on you.
   const awaitingReply = !spam && !t.lastFromMe && Boolean(t.classification?.needsReply);
   // You wrote last and have heard nothing for a few days.
@@ -24,7 +27,7 @@ export function signalsFor(t: ThreadRow, now = Date.now()): Signals {
     awaitingReply,
     unanswered: awaitingReply && now - t.date > UNANSWERED_AFTER_MS,
     followUp: !spam && (stale || (!awaitingReply && !t.lastFromMe && has(t, "follow_up"))),
-    important: !spam && (has(t, "important") || t.starred),
+    important,
   };
 }
 
@@ -43,7 +46,7 @@ export function dashboard(rows: ThreadRow[], unread: number, now = Date.now()) {
     followUps: pick((s) => s.followUp),
     important: pick((s) => s.important),
     recent: rows.filter((t) => t.inInbox).slice(0, 8),
-    deadlines: active.filter((t) => t.classification?.deadline && !has(t, "spam")),
+    deadlines: active.filter((t) => t.classification?.deadline && !has(t, "spam") && !t.handled),
   };
 }
 export type Dashboard = ReturnType<typeof dashboard>;

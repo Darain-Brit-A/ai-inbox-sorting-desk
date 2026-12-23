@@ -328,6 +328,10 @@ export function Desk({ email, demo, ai }: { email: string; demo: boolean; ai: "c
             classify={(id) => classify([id], true)}
             setCategories={setCategories}
             fail={fail}
+            changed={() => {
+              setReload((n) => n + 1);
+              loadStats();
+            }}
           />
         </>
       )}
