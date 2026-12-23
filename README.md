@@ -14,7 +14,50 @@ npm run dev
 
 Open http://localhost:3000 and choose **Try the sample mailbox**. Each visit gets its own made-up mailbox; every action works against it.
 
-Keyboard shortcuts in a list: `j`/`k` move, `e` archive, `s` star, `/` search, `Esc` close.
+## How to use
+
+### 1. Sign in
+Choose **Connect Gmail** (after the setup below) or **Try the sample mailbox**. The first load sorts your recent mail, which can take a moment.
+
+### 2. Start on Today
+The dashboard shows unread, urgent, awaiting your reply, follow-ups and important conversations, plus deadlines and recent mail. Click any item to open it.
+
+### 3. Work through your mail
+- **Inbox**, **Starred**, your labels and each category are in the sidebar. On a phone, open it with the menu button.
+- **Search** from the top bar. With Gmail you can use operators such as `from:`, `subject:` and `has:attachment`.
+- **Check for new mail** with the circular arrows button.
+- The arrows under the list move between pages.
+- A red-and-blue striped edge marks urgent mail. Tags show deadlines and mail that needs a reply.
+
+### 4. Read and understand
+Open a conversation to see the messages and the insights panel (beside them on a wide screen, below on a narrow one):
+- **Priority** says why it needs attention.
+- **Summarise conversation** lists the purpose, key information, decisions, deadlines and requested actions.
+- **Categories:** click one to add or remove it. **Restore the original** undoes your changes.
+
+### 5. Reply
+1. Pick a tone and, if you like, say what the reply should cover.
+2. Choose **Draft reply** or **Short reply**, or write your own and choose **Improve my draft**.
+3. Edit the text, then choose **Save draft**.
+4. Open Gmail to check and send it. This app never sends mail.
+
+### 6. Organise
+- Archive, star, mark read or unread, and add or remove labels from the conversation toolbar.
+- Tick several conversations to archive, mark, star, label, re-sort or set a category for all of them at once. **Undo** appears after archiving.
+- Create a label with **+** next to *Labels*. The icons beside a label rename or delete it; your emails are kept.
+- In **Settings** you can auto-archive promotions, newsletters, low priority or spam. It is off until you turn it on, and each action has an Undo.
+
+### 7. Keyboard shortcuts
+| Key | Action |
+| --- | --- |
+| `j` / `k` | Next / previous conversation |
+| `e` | Archive the open conversation |
+| `s` | Star or unstar |
+| `/` | Search |
+| `Esc` | Close the conversation |
+
+### 8. Leave
+**Sign out** keeps your categories and settings for next time. **Disconnect** also revokes Google access and erases everything stored for your account.
 
 ## Connect real Gmail
 
