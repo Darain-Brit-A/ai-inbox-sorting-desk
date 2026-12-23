@@ -42,6 +42,7 @@ export function Desk({ email, demo, ai }: { email: string; demo: boolean; ai: "c
   const [navOpen, setNavOpen] = useState(false);
   const [reload, setReload] = useState(0);
   const request = useRef(0);
+  const searchBox = useRef<HTMLInputElement>(null);
 
   const fail = useCallback((e: unknown) => setNotice({ text: errorText(e), error: true }), []);
   const page = pages[pages.length - 1];
@@ -125,6 +126,29 @@ export function Desk({ email, demo, ai }: { email: string; demo: boolean; ai: "c
         fail(e);
       });
   }, [view, listed, search, page, reload, classify, fail, loadStats]);
+
+  // Inbox shortcuts: j/k move, e archive, s star, / search, Esc close.
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      const target = e.target as HTMLElement;
+      if (e.ctrlKey || e.metaKey || e.altKey || target.closest("input:not([type=checkbox]), textarea, select")) return;
+      if (e.key === "/") {
+        e.preventDefault();
+        searchBox.current?.focus();
+        return;
+      }
+      if (!listed) return;
+      const index = rows.findIndex((r) => r.id === openId);
+      if (e.key === "j" || e.key === "k") {
+        const row = rows[index < 0 ? 0 : index + (e.key === "j" ? 1 : -1)];
+        if (row) setOpenId(row.id);
+      } else if (e.key === "Escape") setOpenId(null);
+      else if (openId && !e.repeat && e.key === "e") act([openId], "archive");
+      else if (index >= 0 && !e.repeat && e.key === "s") act([rows[index].id], rows[index].starred ? "unstar" : "star");
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   function go(v: View) {
     setView(v);
@@ -225,6 +249,7 @@ export function Desk({ email, demo, ai }: { email: string; demo: boolean; ai: "c
         <form className="search" onSubmit={submitSearch} role="search">
           <Search size={16} aria-hidden />
           <input
+            ref={searchBox}
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}

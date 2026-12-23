@@ -50,6 +50,7 @@ export function Reader({ id, row, labels, back, act, classify, setCategories, fa
     return (
       <section className="reader placeholder">
         <p>Choose a conversation to read it.</p>
+        <p className="small">Keys: j and k move, e archives, s stars, / searches, Esc closes.</p>
       </section>
     );
   }

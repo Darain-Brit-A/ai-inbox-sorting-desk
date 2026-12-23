@@ -14,6 +14,8 @@ npm run dev
 
 Open http://localhost:3000 and choose **Try the sample mailbox**. Each visit gets its own made-up mailbox; every action works against it.
 
+Keyboard shortcuts in a list: `j`/`k` move, `e` archive, `s` star, `/` search, `Esc` close.
+
 ## Connect real Gmail
 
 1. In [Google Cloud Console](https://console.cloud.google.com/), create a project and enable the **Gmail API**.
