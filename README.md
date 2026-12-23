@@ -54,7 +54,8 @@ With a key, conversation text is sent to Anthropic. Check that this fits your pr
 | --- | --- |
 | `npm run dev` | Development server |
 | `npm run build` then `npm start` | Production build and server |
-| `npm test` | Test suite (Vitest) |
+| `npm test` | Unit and route tests (Vitest) |
+| `npm run test:e2e` | Browser tests against the sample mailbox (Playwright, needs Google Chrome) |
 | `npm run lint`, `npm run typecheck` | Static checks |
 
 ## Safety rules the code enforces
