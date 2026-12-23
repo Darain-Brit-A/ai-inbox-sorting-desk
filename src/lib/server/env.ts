@@ -1,6 +1,7 @@
 export const env = {
   get appUrl() {
-    return (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
+    // Render provides its own public address, so none has to be configured there.
+    return (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || "http://localhost:3000").replace(/\/$/, "");
   },
   get googleClientId() {
     return process.env.GOOGLE_CLIENT_ID || "";

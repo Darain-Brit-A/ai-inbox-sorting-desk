@@ -1,0 +1,15 @@
+# Render Blueprint: a public copy that offers only the made-up sample mailbox.
+# The free plan's disk is wiped on every restart, so nothing here is permanent.
+services:
+  - type: web
+    name: sorting-desk
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: DEMO_MODE
+        value: "true"

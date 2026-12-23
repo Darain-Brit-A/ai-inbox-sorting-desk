@@ -61,6 +61,12 @@ Open a conversation to see the messages and the insights panel (beside them on a
 ### 8. Leave
 **Sign out** keeps your categories and settings for next time. **Disconnect** also revokes Google access and erases everything stored for your account.
 
+## Put a sample copy online
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Darain-Brit-A/ai-inbox-sorting-desk)
+
+[render.yaml](render.yaml) sets up a free Render web service with only the made-up sample mailbox. It needs a Render account. The free service sleeps when idle and forgets its data on restart. Do not add real Gmail credentials to it without a persistent disk.
+
 ## Connect real Gmail
 
 1. In [Google Cloud Console](https://console.cloud.google.com/), create a project and enable the **Gmail API**.
