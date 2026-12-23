@@ -2,9 +2,9 @@
 
 import { Archive, ChevronLeft, ChevronRight, Mail, MailOpen, Sparkles, Star } from "lucide-react";
 import { useState } from "react";
-import { signalsFor } from "@/lib/insights";
 import { CATEGORIES, CATEGORY_LABELS, type Category, type Label, type ThreadRow } from "@/lib/types";
 import { senderName, shortDate } from "./format";
+import { Avatar } from "./Avatar";
 import { Indicators } from "./Indicators";
 
 interface Props {
@@ -118,9 +118,12 @@ export function MailList(p: Props) {
         {p.rows.map((r) => (
           <li
             key={r.id}
-            className={`row-item${r.unread ? " unread" : ""}${p.openId === r.id ? " active" : ""}${signalsFor(r).urgent ? " airmail-edge" : ""}`}
+            className={`row-item${r.unread ? " unread" : ""}${p.openId === r.id ? " active" : ""}`}
           >
-            <input type="checkbox" checked={selected.has(r.id)} onChange={() => toggle(r.id)} aria-label={`Select ${r.subject}`} />
+            <span className="pick">
+              <Avatar from={r.from} />
+              <input type="checkbox" checked={selected.has(r.id)} onChange={() => toggle(r.id)} aria-label={`Select ${r.subject}`} />
+            </span>
             <button className="row-body" onClick={() => p.open(r.id)}>
               <span className="row-top">
                 <span className="from">

@@ -1,11 +1,12 @@
 "use client";
 
-import { Archive, ArrowLeft, Mail, Paperclip, Star } from "lucide-react";
+import { Archive, ArrowLeft, Mail, Paperclip, Star, MailOpen } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Category, Label, Message, StoredClassification, Summary, ThreadRow } from "@/lib/types";
 import { api } from "./api";
 import { addressOf } from "@/lib/mail/mime";
 import { fileSize, longDate, senderName, splitQuoted } from "./format";
+import { Avatar } from "./Avatar";
 import { Insights } from "./Insights";
 import { ReplyAssistant } from "./ReplyAssistant";
 import { TriageControls, type TriageChange } from "./Triage";
@@ -69,11 +70,7 @@ export function Reader({ id, row, labels, back, act, classify, setCategories, fa
   if (!id) {
     return (
       <section className="reader placeholder">
-        <div className="envelope airmail" aria-hidden="true">
-          <svg viewBox="0 0 112 72" preserveAspectRatio="none">
-            <path d="M0 0 56 40 112 0" fill="none" stroke="currentColor" strokeWidth="2" />
-          </svg>
-        </div>
+        <MailOpen size={40} strokeWidth={1.25} aria-hidden />
         <p>Choose a conversation to read it.</p>
         <p className="small keys">
           <span>
@@ -170,6 +167,7 @@ export function Reader({ id, row, labels, back, act, classify, setCategories, fa
         {detail.messages.map((m) => (
           <div className="message" key={m.id}>
             <header>
+              <Avatar from={m.from} />
               <strong>{senderName(m.from)}</strong>
               <time className="muted small">{longDate(m.date)}</time>
               <div className="muted small ellipsis">

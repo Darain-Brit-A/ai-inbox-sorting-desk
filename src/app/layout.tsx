@@ -1,4 +1,3 @@
-import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/public-sans";
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";

@@ -3,8 +3,9 @@
 import type { Dashboard as Data } from "@/lib/insights";
 import type { ThreadRow } from "@/lib/types";
 import { senderName, shortDate } from "./format";
+import { Avatar } from "./Avatar";
 
-function Queue({ title, rows, empty, open, urgent }: { title: string; rows: ThreadRow[]; empty: string; open: (id: string) => void; urgent?: boolean }) {
+function Queue({ title, rows, empty, open }: { title: string; rows: ThreadRow[]; empty: string; open: (id: string) => void }) {
   return (
     <section className="queue">
       <h2>
@@ -15,7 +16,8 @@ function Queue({ title, rows, empty, open, urgent }: { title: string; rows: Thre
       ) : (
         <ul>
           {rows.slice(0, 8).map((r) => (
-            <li key={r.id} className={urgent ? "airmail-edge" : ""}>
+            <li key={r.id}>
+              <Avatar from={r.from} />
               <button onClick={() => open(r.id)}>
                 <span className="row-top">
                   <span className="from">{senderName(r.from)}</span>
@@ -44,7 +46,7 @@ function StartHere({ stats, open }: { stats: Data; open: (id: string) => void })
   const [why, row] = groups.find(([, r]) => r) ?? [];
   if (!row) return null;
   return (
-    <button className="start airmail" onClick={() => open(row.id)}>
+    <button className="start" onClick={() => open(row.id)}>
       <span className="why">
         {why} · {senderName(row.from)}, {shortDate(row.date)}
       </span>
@@ -86,7 +88,7 @@ export function Dashboard({ stats, sorting, open }: { stats: Data | null; sortin
         ))}
       </dl>
       <div className="queues">
-        <Queue title="Urgent" rows={stats.urgent} empty="Nothing needs action today." open={open} urgent />
+        <Queue title="Urgent" rows={stats.urgent} empty="Nothing needs action today." open={open} />
         <Queue title="Awaiting your reply" rows={stats.awaitingReply} empty="You are not holding anyone up." open={open} />
         <Queue title="Deadlines" rows={stats.deadlines} empty="No dates to watch." open={open} />
         <Queue title="Other follow-ups" rows={stats.followUps} empty="Nothing to chase." open={open} />

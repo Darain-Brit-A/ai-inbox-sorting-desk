@@ -50,7 +50,7 @@ export function Insights({ row, initialSummary, classify, setCategories, fail }:
 
   return (
     <aside className="insights" aria-label="Insights">
-      <div className={`priority${s.urgent ? " urgent airmail" : ""}`}>
+      <div className={`priority${s.urgent ? " urgent" : ""}`}>
         <strong>{priority}</strong>
         {c && <p>{c.reason}</p>}
         {c?.deadline && <p>Deadline: {c.deadline}</p>}

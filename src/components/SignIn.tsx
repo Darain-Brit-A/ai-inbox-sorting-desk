@@ -20,7 +20,7 @@ export function SignIn({ googleReady, demo, error }: { googleReady: boolean; dem
 
   return (
     <main className="signin">
-      <div className="signin-card airmail">
+      <div className="signin-card">
         <h1>Sorting Desk</h1>
         <p>Your mail, sorted by what needs you: urgent items first, replies you owe, deadlines and follow-ups.</p>
         {message && (
@@ -50,7 +50,7 @@ export function SignIn({ googleReady, demo, error }: { googleReady: boolean; dem
       {/* An illustration of the sorted list, built from the same parts as the app. */}
       <figure className="peek" aria-hidden="true">
         <ul>
-          <li className="airmail-edge">
+          <li>
             <span className="row">
               <strong>Priya Raman</strong>
               <span className="flag urgent">Urgent</span>
