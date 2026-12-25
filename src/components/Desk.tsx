@@ -302,7 +302,12 @@ export function Desk({ email, demo, ai }: { email: string; demo: boolean; ai: "c
       ) : (
         <>
           <MailList
-            title={search ? `Results for “${search}”` : viewTitle(view)}
+            title={
+              search
+                ? `Results for “${search}”`
+                : // A label may have been renamed since it was opened.
+                  ((view.kind === "label" && labels.find((l) => l.id === view.id)?.name) || viewTitle(view))
+            }
             rows={rows}
             loading={loading}
             openId={openId}

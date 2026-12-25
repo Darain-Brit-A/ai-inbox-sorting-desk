@@ -106,3 +106,14 @@ test("no sideways scrolling, and the theme choice persists", async ({ page }) =>
   await page.reload();
   await expect(html).not.toHaveAttribute("data-theme", before!);
 });
+
+test("renaming the label you are viewing renames the heading", async ({ page, isMobile }) => {
+  test.skip(isMobile, "the sidebar is a drawer on a phone");
+  await openInbox(page);
+  await page.getByRole("button", { name: "Clients", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Clients" })).toBeVisible();
+  await page.getByRole("button", { name: "Rename Clients" }).click();
+  await page.getByLabel("Label name").fill("Customers");
+  await page.getByRole("button", { name: "Rename", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Customers" })).toBeVisible();
+});
