@@ -15,6 +15,15 @@ const wanted = () => {
   }
 };
 
+/** Android Chrome has Notification but throws when it is constructed, which would take the page down. */
+export function announce(title: string, options: NotificationOptions) {
+  try {
+    new Notification(title, options);
+  } catch {
+    // The unread count in the tab title still shows there is mail.
+  }
+}
+
 /** Checks for mail while the tab is visible, shows the unread count, and announces new urgent items. */
 export function useLiveMail(sync: () => unknown, stats: Dashboard | null) {
   const last = useRef(0);
@@ -43,7 +52,7 @@ export function useLiveMail(sync: () => unknown, stats: Dashboard | null) {
     const keys = stats.urgent.map((t) => `${t.id}:${t.lastMessageId}`);
     if (seen.current && wanted()) {
       stats.urgent.forEach((t, i) => {
-        if (!seen.current!.has(keys[i])) new Notification(`Urgent: ${senderName(t.from)}`, { body: t.subject, tag: t.id });
+        if (!seen.current!.has(keys[i])) announce(`Urgent: ${senderName(t.from)}`, { body: t.subject, tag: t.id });
       });
     }
     seen.current = new Set([...(seen.current ?? []), ...keys]);

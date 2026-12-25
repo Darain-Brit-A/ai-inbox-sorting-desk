@@ -16,11 +16,15 @@ export interface GmailMessage {
   payload?: GmailPart;
 }
 
-const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+const ENTITIES: Record<string, string> = {
+  amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", zwnj: "",
+  lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”", ndash: "–", mdash: "—", hellip: "…",
+  bull: "•", middot: "·", copy: "©", reg: "®", trade: "™", euro: "€", pound: "£",
+};
 
 export function decodeEntities(text: string): string {
   return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, e: string) => {
-    if (e[0] !== "#") return ENTITIES[e.toLowerCase()] ?? match;
+    if (e[0] !== "#") return Object.hasOwn(ENTITIES, e.toLowerCase()) ? ENTITIES[e.toLowerCase()] : match;
     const code = e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : Number(e.slice(1));
     return code <= 0x10ffff ? String.fromCodePoint(code) : match;
   });
@@ -30,6 +34,8 @@ export function decodeEntities(text: string): string {
 export function htmlToText(html: string): string {
   return decodeEntities(
     html
+      // Comments first: a ">" inside one would otherwise leave half of it on screen.
+      .replace(/<!--[\s\S]*?-->/g, "")
       .replace(/<(style|script|head)\b[\s\S]*?<\/\1>/gi, "")
       .replace(/<br\s*\/?>/gi, "\n")
       .replace(/<\/(p|div|tr|li|h[1-6])>/gi, "\n")

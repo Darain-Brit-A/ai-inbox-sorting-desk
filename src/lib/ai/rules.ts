@@ -68,9 +68,11 @@ export function classifyByRules(thread: Thread, myAddress: string): Classificati
 }
 
 export function summarizeByRules(thread: Thread): Summary {
-  const all = thread.messages.flatMap((m) => sentences(m.body));
+  // Your unsent draft is not part of what was said.
+  const live = thread.messages.filter(isLive);
+  const all = live.flatMap((m) => sentences(m.body));
   const pick = (pattern: RegExp) => [...new Set(all.filter((s) => pattern.test(s)))].slice(0, 5);
-  const last = sentences(thread.messages[thread.messages.length - 1].body);
+  const last = sentences(live[live.length - 1]?.body ?? "");
   return {
     purpose: thread.messages[0].subject,
     keyPoints: [...new Set([sentences(thread.messages[0].body)[0], ...last.slice(0, 2)].filter(Boolean))],
@@ -80,7 +82,15 @@ export function summarizeByRules(thread: Thread): Summary {
   };
 }
 
-const firstName = (from: string) => from.replace(/<.*>/, "").replace(/"/g, "").trim().split(/\s+/)[0] || "there";
+/** The given name of the first address in a header, for a greeting. */
+function firstName(header: string) {
+  const name = header.match(/^\s*"([^"]*)"/)?.[1] ?? header.split("<")[0];
+  const [before, after] = name.split(",");
+  // "Doe, Jane" is written family name first.
+  const given = after?.trim() && !before.trim().includes(" ") ? after : before;
+  const first = given.trim().split(/\s+/)[0];
+  return first && !first.includes("@") ? first : "there";
+}
 
 const OPENERS: Record<Tone, string> = {
   professional: "Thank you for your message.",
@@ -92,14 +102,21 @@ const OPENERS: Record<Tone, string> = {
 };
 
 export function replyByRules(thread: Thread, myAddress: string, tone: Tone, length: "short" | "standard"): string {
-  const theirs = incoming(thread, myAddress);
-  const to = theirs[theirs.length - 1] ?? thread.messages[0];
-  const greeting = tone === "formal" ? `Dear ${firstName(to.from)},` : `Hi ${firstName(to.from)},`;
-  const middle =
-    length === "short"
-      ? "Noted - I'll come back to you shortly."
-      : `I've read your note about "${thread.messages[0].subject}" and will follow up with the details shortly. [Add your answer here]`;
-  return `${greeting}\n\n${OPENERS[tone]} ${middle}\n\n${tone === "formal" ? "Yours sincerely," : "Best regards,"}`;
+  const live = thread.messages.filter(isLive);
+  const last = live[live.length - 1] ?? thread.messages[0];
+  // You wrote last, so this chases the person you wrote to.
+  const followUp = isMine(last, myAddress);
+  const name = firstName(followUp ? last.to : last.from);
+  const subject = thread.messages[0].subject;
+  const middle = followUp
+    ? `Just following up on "${subject}". ${length === "short" ? "Any news?" : "Could you let me know where things stand? [Add any detail here]"}`
+    : `${OPENERS[tone]} ${
+        length === "short"
+          ? "Noted - I'll come back to you shortly."
+          : `I've read your note about "${subject}" and will follow up with the details shortly. [Add your answer here]`
+      }`;
+  const greeting = `${tone === "formal" ? "Dear" : "Hi"} ${name},`;
+  return `${greeting}\n\n${middle}\n\n${tone === "formal" ? "Yours sincerely," : "Best regards,"}`;
 }
 
 export function rewriteByRules(draft: string): string {

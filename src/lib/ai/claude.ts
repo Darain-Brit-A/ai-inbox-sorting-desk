@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
-import { isLive } from "@/lib/mail/mime";
+import { isLive, isMine } from "@/lib/mail/mime";
 import { env } from "@/lib/server/env";
 import { AppError } from "@/lib/server/errors";
 import { CATEGORIES, type Thread, type Tone } from "@/lib/types";
@@ -117,9 +117,12 @@ export interface ReplyOptions {
 }
 
 export async function replyWithClaude(thread: Thread, myAddress: string, opts: ReplyOptions, client?: Anthropic) {
+  const last = thread.messages.filter(isLive).at(-1);
   const task = opts.draft
     ? "Rewrite and improve the owner's draft, keeping its meaning and any facts."
-    : "Write a reply to the latest message from someone other than the owner.";
+    : last && isMine(last, myAddress)
+      ? "The owner wrote the latest message and has had no answer. Write a short follow-up to the people it was sent to."
+      : "Write a reply to the latest message from someone other than the owner.";
   const system = [
     `You draft email for ${myAddress}. ${task}`,
     `Tone: ${opts.tone}. Length: ${opts.length === "short" ? "two or three sentences" : "as long as the content needs, usually under 180 words"}.`,
