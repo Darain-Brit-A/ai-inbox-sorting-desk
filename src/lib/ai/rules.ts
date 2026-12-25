@@ -6,8 +6,9 @@ import type { Category, Classification, Message, Summary, Thread, Tone } from "@
 const sentences = (text: string) =>
   text
     // Greeting lines ("Hi Sam,") carry no information.
-    .replace(/^\s*(hi|hello|hey|dear)\b[^\n]{0,40}[,!]?\s*$/gim, "")
-    .replace(/^\s*(hi|hello|hey|dear)\b( +[\w.]+){0,2} *[,!]/gim, "")
+    // [ \t], not \s: with \s a run of blank lines takes minutes to get through.
+    .replace(/^[ \t]*(hi|hello|hey|dear)\b[^\n]{0,40}[,!]?[ \t\r]*$/gim, "")
+    .replace(/^[ \t]*(hi|hello|hey|dear)\b( +[\w.]+){0,2} *[,!]/gim, "")
     .replace(/\s+/g, " ")
     .split(/(?<=[.!?])\s+/)
     .map((s) => s.trim())

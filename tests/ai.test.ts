@@ -54,7 +54,7 @@ describe("without an API key", () => {
     const { results, warning } = await classify([thread("t-launch")], DEMO_ADDRESS);
     expect(results.get("t-launch")?.source).toBe("rules");
     expect(warning).toBeNull();
-    expect((await summarize(thread("t-launch"))).source).toBe("rules");
+    expect((await summarize(thread("t-launch"), DEMO_ADDRESS)).source).toBe("rules");
     expect((await reply(thread("t-launch"), DEMO_ADDRESS, { tone: "friendly", length: "standard" })).draft).toContain("Hi Priya");
   });
 });

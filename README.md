@@ -84,6 +84,8 @@ Open a conversation to see the messages and the insights panel (beside them on a
 
 Set `ANTHROPIC_API_KEY` in `.env.local`. The model defaults to `claude-opus-5-6` (`ANTHROPIC_MODEL` overrides it). Requests use structured output and server-side refusal fallbacks.
 
+The sample mailbox stays on keyword rules unless you also set `DEMO_AI=true`, because anyone can open it without signing in.
+
 Without a key the app uses **keyword rules** for classification and summaries and a template for replies. The top bar says which is active. If Claude fails while sorting, the rules take over and a warning is shown.
 
 With a key, conversation text is sent to Anthropic. Check that this fits your privacy obligations before connecting a mailbox. Each newly sorted conversation costs API tokens.
@@ -97,6 +99,7 @@ With a key, conversation text is sent to Anthropic. Check that this fits your pr
 | `TOKEN_ENCRYPTION_KEY` | 32 bytes, base64; encrypts OAuth tokens at rest |
 | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | Claude (optional) |
 | `DEMO_MODE` | `true` offers the sample mailbox. Set `false` in production |
+| `DEMO_AI` | `true` lets the sample mailbox use your Claude key. Leave it off on a public copy, or any visitor can spend your credits |
 | `DATABASE_PATH` | SQLite file, default `./data/desk.db` |
 
 ## Commands
@@ -121,6 +124,8 @@ With a key, conversation text is sent to Anthropic. Check that this fits your pr
 - Scripts run only with a per-request nonce (Content Security Policy), and email is shown as plain text only. Draft recipients and subjects come from the conversation, never from the model.
 - With any auto-archive rule on, Claude sorts one conversation per request, so one email cannot steer how another is filed (this costs more tokens). Without rules, up to 20 share a request.
 - Email text is marked as untrusted in prompts, the model has no tools, and its output is validated against a schema.
+- Text a sender controls is parsed in linear time, so one crafted email cannot freeze the app. Request bodies are capped at 300 KB.
+- The sample mailbox needs no account, so it is limited: keyword rules only by default, at most 500 copies, 50 labels each.
 
 **Disconnect** revokes Google access and erases that account's stored data. **Sign out** keeps it for next time.
 

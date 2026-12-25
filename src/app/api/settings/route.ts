@@ -11,7 +11,7 @@ const Body = z.object({
 export const GET = route(async (_req, user) => ({
   autoArchive: getAutoArchive(user.id),
   actions: listAutoActions(user.id),
-  ai: aiSource(),
+  ai: aiSource(user.email),
 }));
 
 export const PUT = route(async (req, user) => {

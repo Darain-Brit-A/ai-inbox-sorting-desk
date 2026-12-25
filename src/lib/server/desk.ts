@@ -25,7 +25,7 @@ export async function analyse(userId: string, mail: MailProvider, ids: string[],
   const stale = threads.filter((_, i) => force || needsClassification(userId, metas[i]));
   // When results can move mail, each conversation gets its own request, so text
   // in one email cannot steer how another is sorted.
-  const batches = getAutoArchive(userId).length && aiSource() === "claude" ? stale.map((t) => [t]) : [stale];
+  const batches = getAutoArchive(userId).length && aiSource(mail.address) === "claude" ? stale.map((t) => [t]) : [stale];
   const outcomes = await mapLimit(batches, 3, (batch) => classify(batch, mail.address));
   const results = new Map(outcomes.flatMap((o) => [...o.results]));
   const warning = outcomes.find((o) => o.warning)?.warning ?? null;
@@ -47,7 +47,7 @@ async function applyAutoArchive(userId: string, mail: MailProvider, ids: string[
     const c = getClassification(userId, thread.id);
     if (!c || !meta.inInbox || meta.starred || hasAutoAction(userId, thread.id)) continue;
     // Never move mail on a stand-in keyword guess while Claude is the chosen classifier.
-    if (aiSource() === "claude" && c.source === "rules" && !c.overridden) continue;
+    if (aiSource(mail.address) === "claude" && c.source === "rules" && !c.overridden) continue;
     const category = c.categories.find((x) => rules.includes(x));
     // Anything also marked urgent or important stays put.
     const protectedBy: Category[] = ["urgent", "important"];

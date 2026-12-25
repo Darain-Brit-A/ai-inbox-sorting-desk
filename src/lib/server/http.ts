@@ -17,8 +17,16 @@ export async function readBody<T>(req: Request, schema: z.ZodType<T>): Promise<T
   if (!req.headers.get("content-type")?.startsWith("application/json")) {
     throw new AppError("Expected a JSON body.", 415);
   }
-  const text = await req.text();
-  if (text.length > 100_000) throw new AppError("Request is too large.", 413);
+  // Counted as it arrives, so an oversized body is never held in memory whole.
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for await (const chunk of (req.body ?? []) as unknown as AsyncIterable<Uint8Array>) {
+    size += chunk.length;
+    // Room for the longest draft the routes accept, in any alphabet.
+    if (size > 300_000) throw new AppError("Request is too large.", 413);
+    chunks.push(chunk);
+  }
+  const text = Buffer.concat(chunks).toString("utf8");
   let json: unknown;
   try {
     json = JSON.parse(text);

@@ -15,6 +15,10 @@ export const env = {
   get anthropicApiKey() {
     return process.env.ANTHROPIC_API_KEY || "";
   },
+  /** Sample-mailbox visitors sign in without an account, so they use Claude only if the owner says so. */
+  claudeFor(demo: boolean) {
+    return Boolean(this.anthropicApiKey) && (!demo || process.env.DEMO_AI === "true");
+  },
   get anthropicModel() {
     return process.env.ANTHROPIC_MODEL || "claude-opus-5-6";
   },

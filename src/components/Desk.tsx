@@ -260,7 +260,7 @@ export function Desk({ email, demo, ai }: { email: string; demo: boolean; ai: "c
             aria-label="Search mail"
           />
         </form>
-        <span className="engine" title={ai === "claude" ? "Claude sorts and drafts" : "No ANTHROPIC_API_KEY is set"}>
+        <span className="engine" title={ai === "claude" ? "Claude sorts and drafts" : "Claude is not in use for this mailbox"}>
           {sorting ? "Sorting new mail…" : ai === "claude" ? "Sorting with Claude" : "Sorting with keyword rules"}
         </span>
         <button

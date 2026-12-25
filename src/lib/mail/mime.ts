@@ -35,11 +35,12 @@ export function htmlToText(html: string): string {
   return decodeEntities(
     html
       // Comments first: a ">" inside one would otherwise leave half of it on screen.
-      .replace(/<!--[\s\S]*?-->/g, "")
-      .replace(/<(style|script|head)\b[\s\S]*?<\/\1>/gi, "")
+      // Every pattern here must stay linear: the sender chooses this text.
+      .replace(/<!--[\s\S]*?(?:-->|$)/g, "")
+      .replace(/<(style|script|title)\b[\s\S]*?(?:<\/\1>|$)/gi, "")
       .replace(/<br\s*\/?>/gi, "\n")
       .replace(/<\/(p|div|tr|li|h[1-6])>/gi, "\n")
-      .replace(/<[^>]*>/g, ""),
+      .replace(/<[^<>]*>/g, ""),
   )
     .replace(/[ \t]+/g, " ")
     .replace(/\n\s*\n\s*\n+/g, "\n\n")
@@ -104,7 +105,8 @@ export const header = (msg: GmailMessage, name: string) => decodeWords(rawHeader
  * an encoded name can never pass itself off as an extra address.
  */
 function addressHeader(msg: GmailMessage, name: string): string {
-  return splitAddresses(rawHeader(msg, name))
+  // Far longer than real recipient lists, and short enough that parsing stays quick.
+  return splitAddresses(rawHeader(msg, name).slice(0, 20_000))
     .map((entry) => {
       const parts = entry.trim().match(/^(.*?)\s*(<[^>]+>)$/);
       if (!parts) return entry.includes("=?") ? decodeWords(entry.trim()).replace(/[<>,"]/g, " ") : entry.trim();

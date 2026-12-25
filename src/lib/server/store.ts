@@ -42,7 +42,8 @@ function classificationRow(userId: string, threadId: string) {
 }
 
 /** Keyword results are only provisional when Claude is configured (it failed that time). */
-const provisional = (row: ClassificationRow) => row.source === "rules" && Boolean(env.anthropicApiKey);
+const provisional = (userId: string, row: ClassificationRow) =>
+  row.source === "rules" && env.claudeFor(userId.startsWith("demo-"));
 
 export function getClassification(userId: string, threadId: string): StoredClassification | null {
   const row = classificationRow(userId, threadId);
@@ -52,7 +53,7 @@ export function getClassification(userId: string, threadId: string): StoredClass
 /** True when there is no result yet, or a newer message arrived since. */
 export function needsClassification(userId: string, meta: ThreadMeta): boolean {
   const row = classificationRow(userId, meta.id);
-  return !row || row.last_message_id !== meta.lastMessageId || provisional(row);
+  return !row || row.last_message_id !== meta.lastMessageId || provisional(userId, row);
 }
 
 /** Saves the classifier's answer. A manual override is never replaced. */
@@ -87,7 +88,7 @@ export function withClassifications(userId: string, metas: ThreadMeta[]): Thread
     const row = classificationRow(userId, m.id);
     return {
       ...m,
-      classification: row ? { ...toStored(row), stale: row.last_message_id !== m.lastMessageId || provisional(row) } : null,
+      classification: row ? { ...toStored(row), stale: row.last_message_id !== m.lastMessageId || provisional(userId, row) } : null,
       handled: getTriage(userId, m),
     };
   });

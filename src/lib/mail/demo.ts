@@ -89,6 +89,7 @@ export class DemoProvider implements MailProvider {
   async createLabel(name: string) {
     const state = this.load();
     this.assertUnique(state, name);
+    if (state.labels.length >= 50) throw new AppError("The sample mailbox holds at most 50 labels.");
     const label: Label = { id: `L-${randomToken(8)}`, name, type: "user" };
     state.labels.push(label);
     this.save(state);

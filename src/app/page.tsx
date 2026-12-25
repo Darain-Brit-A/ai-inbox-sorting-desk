@@ -16,7 +16,7 @@ const ERRORS: Record<string, string> = {
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const user = await currentUser();
-  if (user) return <Desk email={user.email} demo={user.kind === "demo"} ai={aiSource()} />;
+  if (user) return <Desk email={user.email} demo={user.kind === "demo"} ai={aiSource(user.email)} />;
   const { error } = await searchParams;
   return <SignIn googleReady={env.googleConfigured} demo={env.demoEnabled} error={error ? ERRORS[error] : undefined} />;
 }
